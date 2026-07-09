@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="bn" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Todo List</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="app">
+    <h1>📝 My Todo List</h1>
+    <p class="sub">Spring Boot + PostgreSQL diye banano</p>
+
+    <!-- Add form -->
+    <form th:action="@{/add}" method="post" class="input-row">
+        <input type="text" name="text" placeholder="Notun kaj likho..." required autofocus/>
+        <button type="submit" class="add">Add</button>
+    </form>
+
+    <!-- Task list -->
+    <ul>
+        <li th:each="task : ${tasks}" th:classappend="${task.done} ? 'done' : ''">
+            <!-- Toggle -->
+            <form th:action="@{'/toggle/' + ${task.id}}" method="post" class="inline">
+                <input type="checkbox" th:checked="${task.done}"
+                       onchange="this.form.submit()"/>
+            </form>
+
+            <span class="txt" th:text="${task.text}">Task text</span>
+
+            <!-- Delete -->
+            <form th:action="@{'/delete/' + ${task.id}}" method="post" class="inline">
+                <button type="submit" class="del">✕</button>
+            </form>
+        </li>
+    </ul>
+
+    <!-- Empty state -->
+    <div class="empty" th:if="${#lists.isEmpty(tasks)}">
+        Kono kaj nei. Notun kaj add koro!
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <span th:text="${remaining} + ' ta baki'">0 ta baki</span>
+        <form th:action="@{/clear-completed}" method="post" class="inline">
+            <button type="submit" class="clear">Completed gulo muche felo</button>
+        </form>
+    </div>
+</div>
+</body>
+</html>
